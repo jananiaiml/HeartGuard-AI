@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}HeartGuard AI — Your Results{% endblock %}
+
+{% block extra_head %}
+<style>
+  .result-wrap { max-width: 960px; margin: 2.5rem auto; padding: 0 1.5rem 4rem; }
+
+  /* ── Risk hero ───────────────────────────────────────────────────────── */
+  .risk-hero {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 2rem; margin-bottom: 1.75rem;
+  }
+  .risk-badge {
+    display: inline-flex; align-items: center; gap: .6rem;
+    padding: .55rem 1.2rem; border-radius: 999px;
+    font-size: 1.1rem; font-weight: 700;
+  }
+  {% if risk_level == "Low" %}
+  .risk-badge { background: rgba(34,197,94,.15); border: 1.5px solid #22c55e; color: #22c55e; }
+  .risk-bar-fill { background: #22c55e; }
+  .risk-accent { color: #22c55e; }
+  {% elif risk_level == "Medium" %}
+  .risk-badge { background: rgba(245,158,11,.15); border: 1.5px solid #f59e0b; color: #f59e0b; }
+  .risk-bar-fill { background: #f59e0b; }
+  .risk-accent { color: #f59e0b; }
+  {% else %}
+  .risk-badge { background: rgba(239,68,68,.15); border: 1.5px solid #ef4444; color: #ef4444; }
+  .risk-bar-fill { background: #ef4444; }
+  .risk-accent { color: #ef4444; }
+  {% endif %}
+
+  .risk-number {
+    font-size: 4.5rem; font-weight: 900; line-height: 1;
+  }
+  .risk-number-unit { font-size: 1.5rem; font-weight: 400; color: var(--muted); }
+  .risk-label-sm { font-size: .9rem; color: var(--muted); margin-top: .3rem; }
+
+  /* Progress bar */
+  .bar-track {
+    background: var(--bg3); border-radius: 999px; height: 12px;
+    overflow: hidden; margin-top: .75rem; width: 100%;
+  }
+  .risk-bar-fill {
+    height: 100%; border-radius: 999px;
+    animation: grow-bar 1.2s ease forwards;
+  }
+  @keyframes grow-bar { from { width: 0; } to { width: {{ risk_pct }}%; } }
+
+  /* Prob row */
+  .prob-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .prob-item {
+    background: var(--bg3); border-radius: 10px; padding: .9rem 1.25rem;
+    text-align: center; min-width: 130px;
+  }
+  .prob-val { font-size: 1.6rem; font-weight: 700; }
+  .prob-lbl { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
+
+  /* ── Cards row ───────────────────────────────────────────────────────── */
+  .cards-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.75rem; }
+
+  /* Chart card */
+  .chart-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem;
+  }
+  .chart-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--muted); }
+  .chart-card img { width: 100%; border-radius: 8px; }
+
+  /* Input summary */
+  .summary-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: .6rem;
+  }
+  .summary-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bg3); border-radius: 8px; padding: .55rem .85rem;
+    font-size: .85rem;
+  }
+  .summary-item .s-label { color: var(--muted); }
+  .summary-item .s-value { font-weight: 600; }
+
+  /* ── Recommendations ─────────────────────────────────────────────────── */
+  .rec-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; margin-bottom: 1.75rem; }
+  .rec-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.4rem;
+  }
+  .rec-icon { font-size: 1.75rem; margin-bottom: .6rem; }
+  .rec-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: .5rem; }
+  .rec-card p  { font-size: .84rem; color: var(--muted); line-height: 1.55; }
+
+  /* ── Disclaimer ──────────────────────────────────────────────────────── */
+  .disclaimer {
+    background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.25);
+    border-radius: 10px; padding: 1rem 1.25rem;
+    font-size: .82rem; color: #fbbf24; margin-bottom: 1.75rem;
+  }
+
+  /* ── Actions ─────────────────────────────────────────────────────────── */
+  .actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: flex-end; }
+
+  @media(max-width:700px) {
+    .cards-row, .rec-grid { grid-template-columns: 1fr; }
+    .risk-hero { flex-direction: column; }
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-wrap">
+
+  <!-- ── Risk Hero ──────────────────────────────────────────────────────── -->
+  <div class="risk-hero">
+    <div>
+      <div class="risk-badge">
+        {% if risk_level == "Low" %}✅{% elif risk_level == "Medium" %}⚠️{% else %}🚨{% endif %}
+        {{ risk_level }} Risk
+      </div>
+      <div class="risk-number risk-accent" style="margin-top:.5rem;">
+        {{ risk_pct }}<span class="risk-number-unit">%</span>
+      </div>
+      <div class="risk-label-sm">Probability of Heart Disease</div>
+      <div class="bar-track" style="max-width:280px;">
+        <div class="risk-bar-fill" style="width:{{ risk_pct }}%;"></div>
+      </div>
+    </div>
+
+    <div class="prob-row">
+      <div class="prob-item">
+        <div class="prob-val" style="color:var(--green)">{{ no_disease_p }}%</div>
+        <div class="prob-lbl">✅ No Disease</div>
+      </div>
+      <div class="prob-item">
+        <div class="prob-val risk-accent">{{ disease_p }}%</div>
+        <div class="prob-lbl">
+          {% if risk_level == "High" %}🚨{% elif risk_level == "Medium" %}⚠️{% else %}ℹ️{% endif %}
+          Disease Risk
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Chart + Input Summary ─────────────────────────────────────────── -->
+  <div class="cards-row">
+    <!-- Chart -->
+    <div class="chart-card">
+      <h3>📊 Risk Visualisation</h3>
+      <img src="/static/risk.png?v={{ risk_pct }}" alt="Risk Chart" loading="lazy" />
+    </div>
+
+    <!-- Input Summary -->
+    <div class="chart-card">
+      <h3>📋 Your Input Summary</h3>
+      <div class="summary-grid">
+        {% for feat, val in inputs.items() %}
+          <div class="summary-item">
+            <span class="s-label">
+              {{ feature_meta.get(feat, {}).get('label', feat) }}
+            </span>
+            <span class="s-value">
+              {{ val | int if val == val | int else val }}
+              <small style="color:var(--muted); font-weight:400;">
+                {{ feature_meta.get(feat, {}).get('unit', '') }}
+              </small>
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Recommendations ───────────────────────────────────────────────── -->
+  <h2 style="font-size:1.2rem; font-weight:700; margin-bottom:1rem;">
+    💡 Personalised Recommendations
+  </h2>
+  <div class="rec-grid">
+    {% for rec in recs %}
+    <div class="rec-card">
+      <div class="rec-icon">{{ rec.icon }}</div>
+      <h4>{{ rec.title }}</h4>
+      <p>{{ rec.text }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── Disclaimer ────────────────────────────────────────────────────── -->
+  <div class="disclaimer">
+    ⚠️ <strong>Medical Disclaimer:</strong> This tool is for educational purposes only and is
+    <strong>not a substitute for professional medical advice, diagnosis, or treatment.</strong>
+    Always consult a qualified physician for cardiac concerns.
+  </div>
+
+  <!-- ── Actions ───────────────────────────────────────────────────────── -->
+  <div class="actions">
+    <a href="/" class="btn btn-outline">🏠 Home</a>
+    <a href="/predict" class="btn btn-outline">🔄 New Analysis</a>
+    <button onclick="window.print()" class="btn btn-primary">🖨️ Print Report</button>
+  </div>
+
+</div>
+{% endblock %}

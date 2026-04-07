@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}HeartGuard AI — Heart Disease Risk Predictor{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Hero ────────────────────────────────────────────────────────────── */
+  .hero {
+    min-height: 88vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    padding: 5rem 2rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.3);
+    color: #93c5fd; padding: .35rem .9rem; border-radius: 999px;
+    font-size: .8rem; font-weight: 600; letter-spacing: .04em;
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800; line-height: 1.15;
+    margin-bottom: 1.1rem;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(135deg, #3b82f6, #a78bfa, #ec4899);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p { color: var(--muted); font-size: 1.05rem; max-width: 42ch; margin-bottom: 2rem; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  /* ── Stats strip ─────────────────────────────────────────────────────── */
+  .stats-strip {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 2rem;
+    background: var(--bg2); border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border); padding: 1.25rem 2rem;
+  }
+  .stat { text-align: center; }
+  .stat-val { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .stat-lbl { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing:.06em; }
+
+  /* ── ECG card ────────────────────────────────────────────────────────── */
+  .ecg-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+    box-shadow: 0 0 40px rgba(59,130,246,.12);
+    position: relative; overflow: hidden;
+  }
+  .ecg-card::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 70% 30%, rgba(99,102,241,.08) 0%, transparent 70%);
+  }
+  .ecg-label {
+    font-size: .75rem; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .1em; margin-bottom: .75rem;
+  }
+  .ecg-svg-wrap { overflow: hidden; }
+  svg.ecg-line { display: block; width: 100%; }
+  .ecg-path {
+    stroke: var(--green); stroke-width: 2.2; fill: none;
+    stroke-dasharray: 600; stroke-dashoffset: 600;
+    animation: ecg-draw 2.5s ease forwards infinite;
+  }
+  @keyframes ecg-draw {
+    0%   { stroke-dashoffset: 600; opacity: 1; }
+    80%  { stroke-dashoffset: 0;   opacity: 1; }
+    100% { stroke-dashoffset: 0;   opacity: 0; }
+  }
+  .ecg-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+  .ecg-metric { background: var(--bg3); border-radius: 10px; padding: .9rem 1rem; }
+  .ecg-metric-val { font-size: 1.5rem; font-weight: 700; }
+  .ecg-metric-lbl { font-size: .75rem; color: var(--muted); margin-top: .2rem; }
+  .pulse { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.5;} }
+
+  /* ── Feature cards ───────────────────────────────────────────────────── */
+  .section { padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-title {
+    text-align: center; font-size: 1.8rem; font-weight: 700;
+    margin-bottom: .5rem;
+  }
+  .section-sub { text-align: center; color: var(--muted); margin-bottom: 3rem; }
+  .feature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; }
+  .feature-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+  .feature-icon {
+    font-size: 2rem; margin-bottom: .75rem;
+    width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
+    background: var(--bg3); border-radius: 12px;
+  }
+  .feature-card h3 { font-size: 1.05rem; margin-bottom: .4rem; }
+  .feature-card p  { font-size: .88rem; color: var(--muted); }
+
+  /* ── CTA section ─────────────────────────────────────────────────────── */
+  .cta {
+    background: linear-gradient(135deg, rgba(59,130,246,.1), rgba(99,102,241,.1));
+    border: 1px solid rgba(99,102,241,.25); border-radius: 16px;
+    padding: 3.5rem 2rem; text-align: center; margin: 4rem auto;
+    max-width: 700px;
+  }
+  .cta h2 { font-size: 2rem; font-weight: 700; margin-bottom: .75rem; }
+  .cta p  { color: var(--muted); margin-bottom: 2rem; }
+
+  @media(max-width:768px) {
+    .hero { grid-template-columns: 1fr; padding-top: 3rem; }
+    .feature-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media(max-width:500px) {
+    .feature-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ───────────────────────────────────────────────────────────────── -->
+<div class="hero">
+  <div>
+    <div class="hero-badge">🔬 AI-Powered Cardiac Risk Analysis</div>
+    <h1>Predict Your <span class="grad">Heart Disease Risk</span> with Machine Learning</h1>
+    <p>Enter 13 clinical parameters. Our Random Forest model analyses your health profile
+       in under a second and classifies your risk into actionable tiers.</p>
+    <div class="hero-actions">
+      <a href="/predict" class="btn btn-primary">🚀 Start Analysis</a>
+      <a href="/about"   class="btn btn-outline">Learn More</a>
+    </div>
+  </div>
+
+  <!-- ECG Monitor Card -->
+  <div class="ecg-card">
+    <div class="ecg-label">📡 Live ECG Simulation</div>
+    <div class="ecg-svg-wrap">
+      <svg class="ecg-line" viewBox="0 0 400 80" xmlns="http://www.w3.org/2000/svg">
+        <path class="ecg-path"
+          d="M0,40 L40,40 L50,40 L55,10 L60,70 L65,20 L70,40
+             L120,40 L130,40 L135,10 L140,70 L145,20 L150,40
+             L200,40 L210,40 L215,10 L220,70 L225,20 L230,40
+             L280,40 L290,40 L295,10 L300,70 L305,20 L310,40
+             L360,40 L370,40 L375,10 L380,70 L385,20 L400,40"/>
+      </svg>
+    </div>
+    <div class="ecg-metrics">
+      <div class="ecg-metric">
+        <div class="ecg-metric-val pulse" style="color:var(--green)">72 bpm</div>
+        <div class="ecg-metric-lbl">❤️ Heart Rate</div>
+      </div>
+      <div class="ecg-metric">
+        <div class="ecg-metric-val" style="color:var(--accent)">120/80</div>
+        <div class="ecg-metric-lbl">🩸 Blood Pressure</div>
+      </div>
+      <div class="ecg-metric">
+        <div class="ecg-metric-val" style="color:#a78bfa">98%</div>
+        <div class="ecg-metric-lbl">💨 SpO₂</div>
+      </div>
+      <div class="ecg-metric">
+        <div class="ecg-metric-val" style="color:var(--orange)">200</div>
+        <div class="ecg-metric-lbl">🔬 Cholesterol</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Stats ──────────────────────────────────────────────────────────────── -->
+<div class="stats-strip">
+  <div class="stat"><div class="stat-val">13</div><div class="stat-lbl">Clinical Parameters</div></div>
+  <div class="stat"><div class="stat-val">~85%</div><div class="stat-lbl">Model Accuracy</div></div>
+  <div class="stat"><div class="stat-val">3</div><div class="stat-lbl">Risk Tiers</div></div>
+  <div class="stat"><div class="stat-val">&lt;1s</div><div class="stat-lbl">Prediction Speed</div></div>
+  <div class="stat"><div class="stat-val">100%</div><div class="stat-lbl">Offline — No API</div></div>
+</div>
+
+<!-- ── Features ──────────────────────────────────────────────────────────── -->
+<div class="section">
+  <h2 class="section-title">Why HeartGuard AI?</h2>
+  <p class="section-sub">A complete clinical decision-support tool — fast, explainable, and private.</p>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>Random Forest Model</h3>
+      <p>Ensemble of 100 decision trees trained on the UCI Heart Disease dataset for robust predictions.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Visual Risk Charts</h3>
+      <p>Dual Matplotlib charts — a donut risk gauge and a probability bar chart — generated per prediction.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>3-Tier Risk Classification</h3>
+      <p>Probabilities mapped to Low (&lt;30%), Medium (30–70%), and High (&gt;70%) tiers with tailored advice.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Fully Offline</h3>
+      <p>No external API calls. All inference runs locally — your health data never leaves your machine.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📋</div>
+      <h3>Actionable Recommendations</h3>
+      <p>Three clinically-framed recommendations generated dynamically for each risk tier.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Under 1-Second Results</h3>
+      <p>Flask backend processes inputs, runs inference, and renders charts in under one second.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── CTA ────────────────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="cta">
+    <h2>Ready to check your heart risk?</h2>
+    <p>Fill in 13 clinical parameters and receive your personalised risk assessment instantly.</p>
+    <a href="/predict" class="btn btn-primary" style="font-size:1.05rem; padding:.8rem 2rem;">
+      🚀 Start Free Analysis
+    </a>
+  </div>
+</div>
+
+{% endblock %}

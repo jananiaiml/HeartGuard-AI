@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}HeartGuard AI — About{% endblock %}
+
+{% block extra_head %}
+<style>
+  .about-wrap { max-width: 960px; margin: 3rem auto; padding: 0 1.5rem 4rem; }
+  .about-wrap h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: .4rem; }
+  .about-wrap > p { color: var(--muted); margin-bottom: 2.5rem; }
+
+  /* Tech tags */
+  .tag {
+    display: inline-block; padding: .35rem .8rem; border-radius: 999px;
+    font-size: .78rem; font-weight: 600; margin: .25rem;
+    background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.25);
+    color: #93c5fd;
+  }
+  .tag-python  { background: rgba(255,212,59,.1); border-color: rgba(255,212,59,.3); color: #fde047; }
+  .tag-flask   { background: rgba(34,197,94,.1);  border-color: rgba(34,197,94,.3);  color: #86efac; }
+  .tag-sklearn { background: rgba(249,115,22,.1); border-color: rgba(249,115,22,.3); color: #fdba74; }
+  .tag-mpl     { background: rgba(168,85,247,.1); border-color: rgba(168,85,247,.3); color: #d8b4fe; }
+
+  /* How it works steps */
+  .steps { display: flex; flex-direction: column; gap: 1px; margin: 1.5rem 0; }
+  .step {
+    display: flex; gap: 1.25rem; align-items: flex-start;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem 1.4rem;
+  }
+  .step-num {
+    min-width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .9rem; flex-shrink: 0;
+  }
+  .step h4 { font-size: .95rem; font-weight: 600; margin-bottom: .2rem; }
+  .step p  { font-size: .85rem; color: var(--muted); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th {
+    background: var(--bg3); color: var(--muted);
+    text-align: left; padding: .65rem 1rem;
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: .6rem 1rem; border-bottom: 1px solid #1e293b;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  .tbl-wrap {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin: 1.25rem 0;
+  }
+
+  /* Section heading */
+  .about-h2 {
+    font-size: 1.15rem; font-weight: 700; margin: 2rem 0 .75rem;
+    padding-bottom: .4rem; border-bottom: 1px solid var(--border);
+  }
+
+  /* Future grid */
+  .future-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: .75rem; }
+  .future-item {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem;
+    font-size: .88rem; display: flex; align-items: flex-start; gap: .6rem;
+  }
+  @media(max-width:600px) { .future-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="about-wrap">
+  <h1>About HeartGuard AI</h1>
+  <p>A Flask + Scikit-learn web application for real-time heart disease risk prediction
+     using the UCI Heart Disease dataset.</p>
+
+  <!-- Tech Stack -->
+  <h2 class="about-h2">🛠️ Technology Stack</h2>
+  <div>
+    <span class="tag tag-python">Python 3.9+</span>
+    <span class="tag tag-flask">Flask 2.3+</span>
+    <span class="tag tag-sklearn">Scikit-learn 1.3+</span>
+    <span class="tag tag-mpl">Matplotlib 3.7+</span>
+    <span class="tag">Pandas 2.0+</span>
+    <span class="tag">NumPy 1.24+</span>
+    <span class="tag">Jinja2</span>
+    <span class="tag">HTML5 / CSS3</span>
+  </div>
+
+  <!-- Dataset -->
+  <h2 class="about-h2">📂 Dataset</h2>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Property</th><th>Detail</th></tr>
+      <tr><td>Source</td><td>UCI Machine Learning Repository — Heart Disease Dataset</td></tr>
+      <tr><td>File</td><td>heart.csv</td></tr>
+      <tr><td>Rows</td><td>~303 patient records</td></tr>
+      <tr><td>Features</td><td>13 clinical + 1 target column</td></tr>
+      <tr><td>Target</td><td>num — binarised to 0 (No Disease) / 1 (Disease)</td></tr>
+      <tr><td>Train/Test Split</td><td>80% training, 20% testing (stratified)</td></tr>
+    </table>
+  </div>
+
+  <!-- How it works -->
+  <h2 class="about-h2">⚙️ How It Works</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h4>Data Collection</h4>
+        <p>User enters 13 clinical health parameters via the multi-section web form.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h4>Preprocessing &amp; Input Validation</h4>
+        <p>Flask extracts form values, converts to floats, and constructs a NumPy array matching training feature order.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h4>Model Inference</h4>
+        <p>The trained RandomForestClassifier (100 estimators) calls predict_proba() to return class probabilities.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h4>Risk Classification</h4>
+        <p>Disease probability is mapped to Low (&lt;30%), Medium (30–70%), or High (&gt;70%) tiers.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div>
+        <h4>Visualisation &amp; Results</h4>
+        <p>Matplotlib generates a dual chart (donut + bar). Results, chart, and personalised recommendations are rendered.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model parameters -->
+  <h2 class="about-h2">🤖 Model Parameters</h2>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Parameter</th><th>Value</th></tr>
+      <tr><td>Algorithm</td><td>Random Forest Classifier</td></tr>
+      <tr><td>n_estimators</td><td>100</td></tr>
+      <tr><td>random_state</td><td>42</td></tr>
+      <tr><td>n_jobs</td><td>-1 (all CPU cores)</td></tr>
+      <tr><td>Typical Accuracy</td><td>~85%</td></tr>
+      <tr><td>Risk Thresholds</td><td>Low &lt; 30% · Medium 30–70% · High &gt; 70%</td></tr>
+    </table>
+  </div>
+
+  <!-- Feature reference -->
+  <h2 class="about-h2">📋 Feature Reference</h2>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Feature</th><th>Description</th><th>Range / Values</th></tr>
+      <tr><td>age</td><td>Patient age</td><td>1–120 years</td></tr>
+      <tr><td>sex</td><td>Biological sex</td><td>0 = Female, 1 = Male</td></tr>
+      <tr><td>cp</td><td>Chest pain type</td><td>0 = Typical angina, 1 = Atypical, 2 = Non-anginal, 3 = Asymptomatic</td></tr>
+      <tr><td>trestbps</td><td>Resting blood pressure</td><td>mmHg (at admission)</td></tr>
+      <tr><td>chol</td><td>Serum cholesterol</td><td>mg/dl</td></tr>
+      <tr><td>fbs</td><td>Fasting blood sugar &gt;120 mg/dl</td><td>0 = No, 1 = Yes</td></tr>
+      <tr><td>restecg</td><td>Resting ECG results</td><td>0 = Normal, 1 = ST-T abnormality, 2 = LV hypertrophy</td></tr>
+      <tr><td>thalch</td><td>Max heart rate achieved</td><td>bpm (stress test)</td></tr>
+      <tr><td>exang</td><td>Exercise-induced angina</td><td>0 = No, 1 = Yes</td></tr>
+      <tr><td>oldpeak</td><td>ST depression (exercise vs rest)</td><td>0.0–6.2 mm</td></tr>
+      <tr><td>slope</td><td>Slope of peak ST segment</td><td>0 = Up, 1 = Flat, 2 = Down</td></tr>
+      <tr><td>ca</td><td>Major vessels (fluoroscopy)</td><td>0–3</td></tr>
+      <tr><td>thal</td><td>Thalassemia type</td><td>0 = Normal, 1 = Fixed defect, 2 = Reversible, 3 = Unknown</td></tr>
+    </table>
+  </div>
+
+  <!-- Future Enhancements -->
+  <h2 class="about-h2">🚀 Future Enhancements</h2>
+  <div class="future-grid">
+    <div class="future-item">⌚ Wearable device integration (smartwatches, fitness trackers)</div>
+    <div class="future-item">👨‍⚕️ AI-based doctor recommendation engine</div>
+    <div class="future-item">📱 Mobile app (Android / iOS)</div>
+    <div class="future-item">☁️ Cloud deployment (AWS / Azure / GCP)</div>
+    <div class="future-item">🩺 Multi-disease prediction (diabetes, stroke)</div>
+    <div class="future-item">📊 SHAP-based feature importance explanation</div>
+    <div class="future-item">🏥 EHR (Electronic Health Record) integration</div>
+    <div class="future-item">📡 Real-time monitoring dashboard</div>
+    <div class="future-item">🔐 User accounts &amp; history persistence</div>
+  </div>
+
+</div>
+{% endblock %}
